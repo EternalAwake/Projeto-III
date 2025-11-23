@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Consulta - SGP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <style>
+        /* Define que o corpo deve ocupar a altura total da tela */
+        body {
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Evita a rolagem dupla na janela principal */
+        }
+        /* O container principal usa Flexbox para Header/Sidebar/Content */
+        .app-layout {
+            height: 100vh;
+            display: flex;
+            flex-direction: column; /* Organiza Header no topo e o resto abaixo */
+        }
+        /* A área de Sidebar e Conteúdo (Main) */
+        .content-wrapper {
+            display: flex;
+            flex: 1; /* Ocupa todo o espaço vertical restante */
+            overflow: hidden; /* Garante que apenas o main-content role */
+        }
+        /* Força a rolagem vertical apenas no conteúdo principal */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto; /* PERMITE A ROLAGEM APENAS AQUI */
+            padding: 30px;
+            background-color: #f8f9fa; /* Cor de fundo suave */
+        }
+        /* Estilos da Sidebar para alinhamento com o layout */
+        .sidebar {
+            width: 250px; /* Largura fixa da sidebar */
+            flex-shrink: 0;
+            overflow-y: auto;
+            border-right: 1px solid rgba(0,0,0,.1);
+        }
+        /* Estilos básicos para o menu (melhoria estética) */
+        .sidebar .nav-link {
+            border-radius: .5rem;
+        }
+
+        /* ================================================= */
+        /* CONTEÚDO PRINCIPAL (MAIN-CONTENT) */
+        /* ================================================= */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto; /* PERMITE A ROLAGEM APENAS AQUI */
+            padding: 30px;
+            background-color: #f8f9fa;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            color: #343a40;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .btn-principal {
+            background-color: #0d6efd; /* Azul primário */
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .btn-principal:hover {
+            background-color: #0b5ed7;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* ---------------------------------------------------- */
+        /* CARDS E FORMULÁRIO */
+        /* ---------------------------------------------------- */
+        .consulta-detalhes-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .card-detalhes, .card-registro {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .card-detalhes h3, .card-registro h3 {
+            font-size: 1.25rem;
+            color: #495057;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .card-detalhes p {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .card-detalhes strong {
+            color: #343a40;
+            font-weight: 700;
+            min-width: 150px;
+            display: inline-block;
+        }
+
+        .link-info {
+            color: #0d6efd;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .alert {
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-weight: 500;
+            text-align: center;
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* ALERTAS */
+        .alert.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .alert.success {
+            /* Cor de fundo verde claro */
+            background-color: #d4edda;
+
+            /* Cor do texto verde escuro (bom contraste) */
+            color: #155520;
+
+            /* Borda verde que combina com o fundo */
+            border: 1px solid #c3e6cb;
+
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* ESTILOS DO FORMULÁRIO */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            font-weight: 600;
+            color: #343a40;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .form-control {
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            padding: 10px 12px;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: #80bdff;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        }
+
+        .large-textarea {
+            min-height: 250px; /* Mais espaço para o registro clínico */
+            resize: vertical;
+            font-size: 0.95rem;
+        }
+
+        .card-registro h3 {
+            color: #198754; /* Verde para o título da seção de registro */
+        }
+
+        .btn-salvar-registro {
+            background-color: #198754; /* Verde para salvar */
+        }
+
+        .btn-salvar-registro:hover {
+            background-color: #157347;
+        }
+
+        .form-actions {
+            margin-top: 30px;
+            text-align: right;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-layout">
+
+    <header class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" href="#">
+                SGP - Sistema de Gestão de Pacientes
+            </a>
+
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a th:href="@{/logout}" class="btn btn-outline-light d-flex align-items-center" title="Sair do Sistema">
+                        <span th:replace="~{fragments/icon-fragments :: icon-logout}"></span>
+                        <span class="ms-2 d-none d-lg-inline">Sair</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <div class="content-wrapper">
+
+        <!-- SIDEBAR (Manter a estrutura que você forneceu) -->
+        <div class="sidebar d-flex flex-column p-3 text-white bg-dark">
+            <a href="#" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none border-bottom pb-3">
+                <span class="fs-5 fw-bold" th:text="${usuarioDto.usuarioPapel}"></span>
+            </a>
+
+            <ul class="nav nav-pills flex-column mb-auto mt-2">
+                <li class="nav-item" th:if="${usuarioDto.usuarioPapel == 'Medico'}">
+                    <a th:href="@{/home}" class="nav-link text-white" aria-current="page">
+                        <span th:replace="~{fragments/icon-fragments :: icon-home}"></span> Início
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/consultas}" class="nav-link text-white active">
+                        <span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Consultas
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/pacientes}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-patient}"></span> Pacientes
+                    </a>
+                </li>
+                <!-- Itens Condicionais -->
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/medicos}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-doctor}"></span> Médicos
+                    </a>
+                </li>
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/secretarios}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-secretary}"></span> Secretários
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/usuario}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-settings}"></span> Perfil
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+
+        <!-- 3. CONTEÚDO PRINCIPAL (MAIN) - IMPLEMENTAÇÃO PRINCIPAL -->
+        <main class="main-content">
+
+            <div class="page-header">
+                <h1>
+                    <span th:replace="~{fragments/icon-fragments :: icon-clipboard}"></span> Registro do Atendimento
+                </h1>
+                <!-- O botão Voltar agora usa a classe estilizada .btn-principal -->
+                <a th:href="@{/consultas}" class="btn-principal">
+                    <span th:replace="~{fragments/icon-fragments :: icon-arrow-left}"></span> Voltar
+                </a>
+            </div>
+
+            <div class="consulta-detalhes-container">
+
+                <!-- Bloco de Erro Estilizado -->
+                <div th:if="${erro}" class="alert error">
+                    <span th:text="${erro}">Mensagem de Erro: Ocorreu um problema ao salvar o registro.</span>
+                </div>
+
+                <div th:if="${sucesso}" class="alert success">
+                    <span th:text="${sucesso}"></span>
+                </div>
+
+                <!-- Card de Informações da Consulta (ReadOnly) -->
+                <div class="card-detalhes">
+                    <h3><span th:replace="~{fragments/icon-fragments :: icon-info}"></span> Informações da Consulta</h3>
+
+                    <p>
+                        <strong>Paciente:</strong>
+                        <a th:href="@{/pacientes/ficha/{id}(id=${consulta.pacienteId.pacienteId})}" th:text="${consulta.pacienteId.pacienteNome}" class="link-info">Nome do Paciente</a>
+                    </p>
+                    <p>
+                        <strong>Médico:</strong>
+                        <span th:text="${consulta.usuarioId?.usuarioNome}">Nome do Médico</span>
+                    </p>
+                    <p>
+                        <strong>Data/Hora:</strong>
+                        <span th:text="${#temporals.format(consulta.consultaData, 'dd/MM/yyyy') + ' às ' + #temporals.format(consulta.consultaHora, 'HH:mm')}">Data e Hora</span>
+                    </p>
+                    <p>
+                        <strong>Motivo:</strong>
+                        <span th:text="${consulta.consultaObservacoes ?: 'N/A'}">Motivo do Agendamento</span>
+                    </p>
+
+                    <p>
+                        <strong>Status Atual:</strong>
+                        <span th:text="${consulta.status}">Status</span>
+                    </p>
+                </div>
+
+                <hr class="my-5">
+
+                <!-- Formulário de Registro Clínico -->
+                <form th:action="@{/registro-consulta/{id}(id=${consulta.consultaId})}" method="post" th:object="${consulta}">
+
+                    <div class="card-registro">
+                        <input type="hidden" th:field="*{consultaId}" />
+
+                        <h3><span th:replace="~{fragments/icon-fragments :: icon-save}"></span> Preencher/Editar Registro Clínico</h3>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="status">Atualizar Status da Consulta:</label>
+                                    <select id="status" th:field="*{status}" class="form-control" required>
+                                        <!-- Note que o padrão é usar a enumeração, mas o "Em Atendimento" é útil para o médico -->
+                                        <option value="AGENDADA">Agendada</option>
+                                        <option value="CONFIRMADA">Confirmada</option>
+                                        <option value="EM_ATENDIMENTO">Em Atendimento</option>
+                                        <option value="CONCLUIDA">Concluída</option>
+                                        <option value="FALTOU">Faltou</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="form-group textarea-group">
+                            <label for="registroClinico">Anotações, Diagnóstico e Prescrições (Registro Clínico):</label>
+                            <textarea id="registroClinico" th:field="*{registroClinico}" class="form-control large-textarea" rows="10"
+                                      placeholder="Exemplo: Paciente apresenta sintomas de gripe H1N1. Prescrito repouso e medicamento X. Retorno em 7 dias."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-principal btn-salvar-registro">
+                                <span></span> Salvar Registro
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+
+        </main>
+        <!-- FIM DO CONTEÚDO PRINCIPAL -->
+
+    </div>
+    <!-- FIM DO WRAPPER -->
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+<script th:src="@{/js/main.js}"></script>
+
+</body>
+</html>

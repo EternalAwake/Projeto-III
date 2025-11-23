@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultas - SGP</title>
+    <!-- CSS DO BOOTSTRAP 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <!-- Estilo Inline: Combina Layout (Sidebar) e Estilos da Lista (Tabela e Botões) -->
+    <style>
+        /* Define que o corpo deve ocupar a altura total da tela */
+       body {
+           height: 100vh;
+           margin: 0;
+           overflow: hidden; /* Evita a rolagem dupla na janela principal */
+       }
+       /* O container principal usa Flexbox para Header/Sidebar/Content */
+       .app-layout {
+           height: 100vh;
+           display: flex;
+           flex-direction: column; /* Organiza Header no topo e o resto abaixo */
+       }
+       /* A área de Sidebar e Conteúdo (Main) */
+       .content-wrapper {
+           display: flex;
+           flex: 1; /* Ocupa todo o espaço vertical restante */
+           overflow: hidden; /* Garante que apenas o main-content role */
+       }
+       /* Força a rolagem vertical apenas no conteúdo principal */
+       .main-content {
+           flex-grow: 1;
+           overflow-y: auto; /* PERMITE A ROLAGEM APENAS AQUI */
+           padding: 30px;
+           background-color: #f8f9fa; /* Cor de fundo suave */
+       }
+       /* Estilos da Sidebar para alinhamento com o layout */
+       .sidebar {
+           width: 250px; /* Largura fixa da sidebar */
+           flex-shrink: 0;
+           overflow-y: auto;
+           border-right: 1px solid rgba(0,0,0,.1);
+       }
+       /* Estilos básicos para o menu (melhoria estética) */
+       .sidebar .nav-link {
+           border-radius: .5rem;
+       }
+
+       /* O CONTEÚDO PRINCIPAL (Main) É O QUE ROLA */
+       .main-content {
+           flex-grow: 1;
+           overflow-y: auto; /* PERMITE A ROLAGEM APENAS AQUI */
+           padding: 30px;
+           background-color: #f8f9fa; /* Cor de fundo suave */
+       }
+
+       .page-header {
+           margin-bottom: 1.5rem;
+           padding-bottom: 0.5rem;
+           border-bottom: 2px solid #e9ecef;
+       }
+
+       .card {
+           border-radius: 0.75rem;
+           border: none;
+           overflow: hidden;
+       }
+
+       /* ================================================= */
+       /* ESTILOS DA LISTA DE CONSULTAS */
+       /* ================================================= */
+
+       /* Estilo para o cabeçalho da tabela */
+       .data-table thead th {
+           background-color: #e9ecef;
+           color: #343a3f;
+           font-weight: 600;
+           vertical-align: middle;
+           border-bottom: 2px solid #dee2e6;
+           padding: 1rem 0.75rem;
+       }
+
+       /* Melhorias nas células da tabela */
+       .data-table td, .data-table th {
+           padding: 1rem 0.75rem;
+           vertical-align: middle;
+           font-size: 0.95rem;
+       }
+
+       /* Estilo para a linha de hover */
+       .data-table tbody tr:hover {
+           background-color: #f0f4ff;
+       }
+
+       /* Estilo para o botão "Nova Consulta" - Destaque */
+       .btn-principal {
+           display: inline-flex;
+           align-items: center;
+           padding: 0.75rem 1.5rem;
+           margin-bottom: 1.5rem;
+           font-size: 1.1rem;
+           font-weight: 600;
+           color: white;
+           background-color: #0d6efd;
+           border-radius: 0.75rem;
+           text-decoration: none;
+           box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+           transition: all 0.2s ease;
+       }
+       .btn-principal:hover {
+           background-color: #0b5ed7;
+           transform: translateY(-2px);
+       }
+       /* Garantindo que o ícone do botão seja exibido corretamente */
+       .btn-principal .btn-icon {
+           margin-right: 8px;
+       }
+
+       /* Truncamento de Texto para Observações e Registro Clínico */
+       .text-truncate-col {
+           max-width: 200px;
+           white-space: nowrap;
+           overflow: hidden;
+           text-overflow: ellipsis;
+       }
+
+       /* Estilização do Dropdown de Ações */
+       .data-table .dropdown-menu {
+           border-radius: 0.5rem;
+           box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.175);
+           min-width: 12rem;
+       }
+
+       .data-table .dropdown-item {
+           display: flex;
+           align-items: center;
+           gap: 10px;
+           padding: 0.75rem 1rem;
+           font-size: 0.95rem;
+       }
+
+       .data-table .dropdown-item:hover {
+           background-color: #0d6efd;
+           color: white !important;
+       }
+
+       .data-table .dropdown-item.excluir {
+           color: #dc3545;
+       }
+       .data-table .dropdown-item.excluir:hover {
+           color: white !important;
+           background-color: #dc3545;
+       }
+
+       /* Responsividade em telas menores */
+       @media (max-width: 768px) {
+           .sidebar {
+               display: none !important;
+           }
+           .main-content {
+               padding: 15px;
+           }
+       }
+    </style>
+
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- 1. HEADER (TOPO) -->
+    <header class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" href="#">
+                SGP - Sistema de Gestão de Pacientes
+            </a>
+
+            <!-- Link de Logout à direita -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a th:href="@{/logout}" class="btn btn-outline-light d-flex align-items-center" title="Sair do Sistema">
+                        <span th:replace="~{fragments/icon-fragments :: icon-logout}"></span>
+                        <span class="ms-2 d-none d-lg-inline">Sair</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- 2. WRAPPER (SIDEBAR + CONTEÚDO PRINCIPAL) -->
+    <div class="content-wrapper">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar d-flex flex-column p-3 text-white bg-dark">
+            <a href="#" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none border-bottom pb-3">
+                <span class="fs-5 fw-bold" th:text="${usuarioDto.usuarioPapel}"></span>
+            </a>
+
+            <ul class="nav nav-pills flex-column mb-auto mt-2">
+                <li class="nav-item" th:if="${usuarioDto.usuarioPapel == 'Medico'}">
+                    <a th:href="@{/home}" class="nav-link text-white" aria-current="page">
+                        <span th:replace="~{fragments/icon-fragments :: icon-home}"></span> Início
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/consultas}" class="nav-link text-white active">
+                        <span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Consultas
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/pacientes}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-patient}"></span> Pacientes
+                    </a>
+                </li>
+                <!-- Itens Condicionais -->
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/medicos}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-doctor}"></span> Médicos
+                    </a>
+                </li>
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/secretarios}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-secretary}"></span> Secretários
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/usuario}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-settings}"></span> Perfil
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+
+        <!-- CONTEÚDO PRINCIPAL (Main Content) - CORREÇÃO: AGORA DENTRO DO content-wrapper -->
+        <main class="main-content">
+
+            <div class="page-header">
+                <h1 class="h2 text-dark"><span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Lista de Consultas</h1>
+            </div>
+
+            <!-- BOTÃO NOVA CONSULTA (Usando a classe btn-principal estilizada) -->
+            <a th:href="@{/cadastro-consulta}" class="btn-principal" th:if="${usuarioDto.usuarioPapel != 'Medico'}">
+                <span class="btn-icon"></span> Nova Consulta
+            </a>
+
+            <!-- Card para envolver a tabela (estética) -->
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+
+                    <!-- Verifica se a lista de consultas está vazia/nula -->
+                    <div th:if="${#lists.isEmpty(consultas)}" class="alert alert-info m-3 text-center" role="alert">
+                        Nenhuma consulta agendada no momento.
+                    </div>
+
+                    <!-- Renderiza a tabela APENAS se houver consultas -->
+                    <div th:unless="${#lists.isEmpty(consultas)}" class="table-responsive">
+
+                        <table class="data-table table mb-0">
+                            <thead>
+                            <tr>
+                                <th>Ações</th>
+                                <th>Identificação</th>
+                                <th>Paciente</th>
+                                <th>Data</th>
+                                <th>Hora</th>
+                                <th>Observações</th>
+                                <th>Status</th>
+                                <th>Registro Clínico</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="consulta : ${consultas}">
+                                <td>
+                                    <!-- Dropdown de Ações Bootstrap 5 -->
+                                    <div class="dropdown">
+                                        <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            Ações
+                                        </button>
+                                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                            <a class="dropdown-item" th:href="@{/registro-consulta/{id}(id=${consulta.consultaId})}" th:if="${usuarioDto.usuarioPapel != 'Secretario'}"><span th:replace="~{fragments/icon-fragments :: icon-clipboard}"></span> Registrar</a>
+                                            <a class="dropdown-item" th:href="@{/consulta-detalhes/{id}(id=${consulta.consultaId})}"><span th:replace="~{fragments/icon-fragments :: icon-eye}"></span> Visualizar</a>
+                                            <a class="dropdown-item" th:href="@{/alterar-consulta/{id}(id=${consulta.consultaId})}" th:if="${usuarioDto.usuarioPapel != 'Medico'}"><span th:replace="~{fragments/icon-fragments :: icon-pencil}"></span> Alterar</a>
+                                            <a class="dropdown-item excluir" th:href="@{/consultas/excluir/{id}(id=${consulta.consultaId})}" th:data-consulta-id="${consulta.consultaId}" th:if="${usuarioDto.usuarioPapel != 'Medico'}"><span th:replace="~{fragments/icon-fragments :: icon-trash}"></span> Excluir</a>
+                                        </ul>
+                                    </div>
+                                </td>
+                                <td th:text="${consulta.consultaId}"></td>
+                                <td th:text="${consulta.pacienteId.pacienteNome}"></td>
+                                <td th:text="${#temporals.format(consulta.consultaData, 'dd/MM/yyyy')}"></td>
+                                <td th:text="${#temporals.format(consulta.consultaHora, 'HH:mm')}"></td>
+                                <td th:text="${consulta.consultaObservacoes}" class="text-truncate-col">.</td>
+                                <td>
+                                    <!-- Badge de Status com cores dinâmicas do Bootstrap -->
+                                    <span th:text="${consulta.status}"
+                                          th:class="'badge rounded-pill ' +
+                                                     (${consulta.status} == 'CONCLUIDA' ? 'bg-success' :
+                                                      (${consulta.status} == 'EM_ATENDIMENTO' ? 'bg-warning text-dark' :
+                                                       (${consulta.status} == 'AGENDADA' ? 'bg-info' : 'bg-secondary')))">
+                                    </span>
+                                </td>
+                                <td th:text="${consulta.registroClinico}" class="text-truncate-col">Registro finalizado.</td>
+
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+        </main>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/excluirConsulta.js}"></script>
+
+</body>
+</html>

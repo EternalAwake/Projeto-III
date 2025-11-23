@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alteração de Médico - SGP</title>
+
+    <!-- CSS DO BOOTSTRAP 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <style>
+        /* LAYOUT BASE */
+        body {
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .app-layout {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .content-wrapper {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            overflow-y: auto;
+            border-right: 1px solid rgba(0,0,0,.1);
+        }
+        .sidebar .nav-link {
+            border-radius: .5rem;
+        }
+
+        /* CONTEÚDO PRINCIPAL (Main Content) */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto; /* PERMITE A ROLAGEM APENAS AQUI */
+            padding: 30px;
+            background-color: #f8f9fa;
+        }
+
+        .page-header {
+           margin-bottom: 1.5rem;
+           padding-bottom: 0.5rem;
+           border-bottom: 2px solid #e9ecef;
+        }
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #343a40;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ESTILOS DO FORMULÁRIO (Card e Inputs) */
+        .form-container {
+            /* Centraliza o formulário na tela principal */
+            display: flex;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .form-card {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 700px; /* Limita a largura máxima do formulário */
+        }
+
+        .form-card h1 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .form-card input[type="text"],
+        .form-card input[type="email"],
+        .form-card input[type="password"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ced4da;
+            border-radius: 0.5rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-card input:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+            outline: none;
+        }
+
+        /* Estilos dos Botões de Ação */
+        .action-buttons-form {
+            display: flex;
+            justify-content: flex-end; /* Alinha botões à direita */
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-secundario, .btn-sucesso {
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 120px;
+        }
+
+        .btn-secundario {
+            background-color: #6c757d;
+            color: #fff;
+            border: 1px solid #6c757d;
+        }
+        .btn-secundario:hover {
+            background-color: #5a6268;
+            color: #fff;
+        }
+
+        .btn-sucesso {
+            background-color: #28a745;
+            color: #fff;
+            border: 1px solid #28a745;
+        }
+        .btn-sucesso:hover {
+            background-color: #218838;
+            color: #fff;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.875em;
+            margin-top: 0.25rem;
+            display: block;
+        }
+        .alert.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+            padding: 1rem;
+            margin-top: 20px;
+            border-radius: 0.5rem;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none !important;
+            }
+            .main-content {
+                padding: 15px;
+            }
+            .form-card {
+                padding: 20px;
+                border-radius: 0.75rem;
+            }
+            .action-buttons-form {
+                flex-direction: column-reverse; /* Inverte a ordem para Cancelar em cima e Salvar embaixo */
+                gap: 10px;
+            }
+            .btn-secundario, .btn-sucesso {
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- 1. HEADER (TOPO) -->
+    <header class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" href="#">
+                SGP - Sistema de Gestão de Pacientes
+            </a>
+
+            <!-- Link de Logout à direita -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a th:href="@{/logout}" class="btn btn-outline-light d-flex align-items-center" title="Sair do Sistema">
+                        <span th:replace="~{fragments/icon-fragments :: icon-logout}"></span> <!-- Ícone de Logout -->
+                        <span class="ms-2 d-none d-lg-inline">Sair</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- 2. WRAPPER (SIDEBAR + CONTEÚDO PRINCIPAL) -->
+    <div class="content-wrapper">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar d-flex flex-column p-3 text-white bg-dark">
+            <a href="#" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none border-bottom pb-3">
+                <span class="fs-5 fw-bold" th:text="${usuarioDto.usuarioPapel}"></span>
+            </a>
+
+            <ul class="nav nav-pills flex-column mb-auto mt-2">
+                <li class="nav-item" th:if="${usuarioDto.usuarioPapel == 'Medico'}">
+                    <a th:href="@{/home}" class="nav-link text-white" aria-current="page">
+                        <span th:replace="~{fragments/icon-fragments :: icon-home}"></span> Início
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/consultas}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Consultas
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/pacientes}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-patient}"></span> Pacientes
+                    </a>
+                </li>
+                <!-- Itens Condicionais -->
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/medicos}" class="nav-link text-white active">
+                        <span th:replace="~{fragments/icon-fragments :: icon-doctor}"></span> Médicos
+                    </a>
+                </li>
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/secretarios}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-secretary}"></span> Secretários
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/usuario}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-settings}"></span> Perfil
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+
+        <!-- CONTEÚDO PRINCIPAL (Main Content) -->
+        <main class="main-content">
+            <div class="container-fluid p-0">
+
+                <!-- CABEÇALHO DA PÁGINA: Título -->
+                <div class="page-header">
+                    <h1>
+                        <span></span>
+                        Alterar Médico
+                    </h1>
+                </div>
+
+                <div class="form-container">
+                    <div class="form-card">
+
+                        <!-- Formulário de Cadastro/Edição de Médico -->
+                        <!-- O form-card já está configurado para centralizar e ter um tamanho máximo -->
+                        <form th:action="@{/cadastro-medico}" th:object="${medicoDto}" method="post" class="cadastro-form">
+
+                            <input type="hidden" th:field="*{usuarioId}" />
+
+                            <!-- Papel é fixo como 'Medico' para este formulário -->
+                            <input type="hidden" th:field="*{usuarioPapel}" th:value="Medico" />
+
+                            <div class="form-group full-width">
+                                <label for="usuarioNome">Nome Completo</label>
+                                <input type="text" id="usuarioNome" th:field="*{usuarioNome}"
+                                       placeholder="Digite o nome completo do médico" required />
+                                <span th:if="${#fields.hasErrors('usuarioNome')}" th:errors="*{usuarioNome}" class="error-message">Erro no Nome</span>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="usuarioEmail">Email</label>
+                                <input type="email" id="usuarioEmail" th:field="*{usuarioEmail}"
+                                       placeholder="Digite o email de acesso" required />
+                                <span th:if="${#fields.hasErrors('usuarioEmail')}" th:errors="*{usuarioEmail}" class="error-message">Erro no Email</span>
+                            </div>
+
+                            <!-- Senha só é necessária no cadastro (assumindo que o ID é nulo/novo) -->
+                            <div class="form-group full-width" th:if="${medicoDto.usuarioId == null}">
+                                <label for="usuarioSenha">Senha de Acesso</label>
+                                <input type="password" id="usuarioSenha" th:field="*{usuarioSenha}"
+                                       placeholder="Defina uma senha" required />
+                                <span th:if="${#fields.hasErrors('usuarioSenha')}" th:errors="*{usuarioSenha}" class="error-message">Erro na Senha</span>
+                            </div>
+
+                            <!-- Exemplo de como ficaria um campo específico de médico (CRM) -->
+                            <div class="form-group full-width">
+                                <label for="crm">CRM (Conselho Regional de Medicina)</label>
+                                <input type="text" id="crm" name="crm" placeholder="Ex: 12345/MG" />
+                            </div>
+
+                            <div class="action-buttons-form full-width">
+                                <!-- Botão de Cancelar -->
+                                <a th:href="@{/medicos}" class="btn-secundario">
+                                    <span></span> Cancelar
+                                </a>
+
+                                <!-- Botão de Salvar/Submit -->
+                                <button type="submit" class="btn-sucesso">
+                                    <span></span> Alterar Médico
+                                </button>
+                            </div>
+
+                        </form>
+
+                        <!-- Mensagem de Erro (Geral) -->
+                        <div th:if="${erro}" class="alert error" th:text="${erro}"></div>
+
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+    </div>
+
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<!-- Adicione aqui seus scripts JS, como main.js, se necessário -->
+
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Médicos - SGP</title>
+    <!-- CSS DO BOOTSTRAP 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <style>
+        /* LAYOUT BASE (MANTIDO INTACTO) */
+        body {
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .app-layout {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .content-wrapper {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            overflow-y: auto;
+            border-right: 1px solid rgba(0,0,0,.1);
+        }
+        .sidebar .nav-link {
+            border-radius: .5rem;
+        }
+
+        /* CONTEÚDO PRINCIPAL (Main Content) */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto; /* PERMITE A ROLAGEM APENAS AQUI */
+            padding: 30px;
+            background-color: #f8f9fa;
+        }
+
+        .page-header {
+           margin-bottom: 1.5rem;
+           padding-bottom: 0.5rem;
+           border-bottom: 2px solid #e9ecef;
+           /* Removido display: flex e justify-content para deixar apenas o título */
+        }
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #343a40;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card {
+            border-radius: 0.75rem;
+            border: none;
+            overflow: hidden;
+        }
+
+        /* ================================================= */
+        /* ESTILOS DA LISTA DE DADOS (Médicos) */
+        /* ================================================= */
+
+        /* Estilo para o cabeçalho da tabela */
+        .data-table thead th {
+            background-color: #e9ecef;
+            color: #343a3f;
+            font-weight: 600;
+            vertical-align: middle;
+            border-bottom: 2px solid #dee2e6;
+            padding: 1rem 0.75rem;
+        }
+
+        /* Melhorias nas células da tabela */
+        .data-table td, .data-table th {
+            padding: 1rem 0.75rem;
+            vertical-align: middle;
+            font-size: 0.95rem;
+        }
+
+        /* Estilo para a linha de hover */
+        .data-table tbody tr:hover {
+            background-color: #f0f4ff;
+        }
+
+        /* Estilo para o botão "Novo Médico" - Destaque (btn-principal) */
+        .btn-principal {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            margin-bottom: 1.5rem; /* Adiciona margem abaixo do botão, separando-o da tabela */
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            background-color: #0d6efd;
+            border-radius: 0.75rem;
+            text-decoration: none;
+            box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+            transition: all 0.2s ease;
+        }
+        .btn-principal:hover {
+            background-color: #0b5ed7;
+            transform: translateY(-2px);
+        }
+        /* Garantindo que o ícone do botão seja exibido corretamente */
+        .btn-principal .btn-icon {
+            margin-right: 8px;
+        }
+
+        /* Estilização do Dropdown de Ações */
+        .data-table .dropdown-menu {
+            border-radius: 0.5rem;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.175);
+            min-width: 12rem;
+        }
+
+        .data-table .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+        }
+
+        .data-table .dropdown-item:hover {
+            background-color: #0d6efd;
+            color: white !important;
+        }
+
+        .data-table .dropdown-item.text-danger:hover {
+            color: white !important;
+            background-color: #dc3545;
+        }
+
+        /* Estilização dos Badges de Papel */
+        .role-badge {
+            font-weight: 600;
+            padding: 0.5em 0.8em;
+            font-size: 0.8em;
+        }
+        .role-badge-Admin {
+            background-color: #dc3545;
+        }
+        .role-badge-Medico {
+            background-color: #0d6efd;
+        }
+        .role-badge-Secretario {
+            background-color: #ffc107;
+            color: #212529 !important;
+        }
+
+        /* Responsividade em telas menores */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none !important;
+            }
+            .main-content {
+                padding: 15px;
+            }
+            /* Garante que o botão use a largura total em mobile */
+            .btn-principal {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- 1. HEADER (TOPO) -->
+    <header class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" href="#">
+                SGP - Sistema de Gestão de Pacientes
+            </a>
+
+            <!-- Link de Logout à direita -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a th:href="@{/logout}" class="btn btn-outline-light d-flex align-items-center" title="Sair do Sistema">
+                        <span th:replace="~{fragments/icon-fragments :: icon-logout}"></span> <!-- Ícone de Logout -->
+                        <span class="ms-2 d-none d-lg-inline">Sair</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- 2. WRAPPER (SIDEBAR + CONTEÚDO PRINCIPAL) -->
+    <div class="content-wrapper">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar d-flex flex-column p-3 text-white bg-dark">
+            <a href="#" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none border-bottom pb-3">
+                <span class="fs-5 fw-bold" th:text="${usuarioDto.usuarioPapel}"></span>
+            </a>
+
+            <ul class="nav nav-pills flex-column mb-auto mt-2">
+                <li class="nav-item" th:if="${usuarioDto.usuarioPapel == 'Medico'}">
+                    <a th:href="@{/home}" class="nav-link text-white" aria-current="page">
+                        <span th:replace="~{fragments/icon-fragments :: icon-home}"></span> Início
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/consultas}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Consultas
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/pacientes}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-patient}"></span> Pacientes
+                    </a>
+                </li>
+                <!-- Itens Condicionais -->
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/medicos}" class="nav-link text-white active">
+                        <span th:replace="~{fragments/icon-fragments :: icon-doctor}"></span> Médicos
+                    </a>
+                </li>
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/secretarios}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-secretary}"></span> Secretários
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/usuario}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-settings}"></span> Perfil
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+
+        <!-- CONTEÚDO PRINCIPAL (Main Content) -->
+        <main class="main-content">
+            <div class="container-fluid p-0">
+
+                <!-- CABEÇALHO DA PÁGINA: Título -->
+                <div class="page-header">
+                    <h1>
+                        <span th:replace="~{fragments/icon-fragments :: icon-doctor}"></span>
+                        Gerenciamento de Médicos
+                    </h1>
+                </div>
+
+                <!-- BOTÃO NOVO MÉDICO (Posicionado logo acima da tabela) -->
+                <a th:href="@{/cadastro-medico}" class="btn-principal">
+                    <span></span> Novo Médico
+                </a>
+
+                <!-- Card para envolver a tabela (estética) -->
+                <div class="card shadow-sm">
+                    <div class="card-body p-0">
+
+                        <!-- Verifica se a lista de médicos está vazia/nula -->
+                        <div th:if="${#lists.isEmpty(medicos)}" class="alert alert-info m-3 text-center" role="alert">
+                            Nenhum médico cadastrado no momento.
+                        </div>
+
+                        <!-- Renderiza a tabela APENAS se houver médicos -->
+                        <div th:unless="${#lists.isEmpty(medicos)}" class="table-responsive">
+
+                            <table class="data-table table mb-0">
+                                <thead>
+                                <tr>
+                                    <th style="width: 100px;">Ações</th>
+                                    <th style="width: 50px;">ID</th>
+                                    <th>Nome Completo</th>
+                                    <th style="width: 120px;">Papel</th>
+                                    <th>Email</th>
+                                    <th>Último Acesso</th>
+                                    <th>Data de Cadastro</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="medico : ${medicos}">
+                                    <td>
+                                        <!-- Dropdown de Ações Bootstrap 5 -->
+                                        <div class="dropdown">
+                                            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                Ações
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" th:href="@{/medico-detalhes/{id}(id=${medico.usuarioId})}"><span th:replace="~{fragments/icon-fragments :: icon-eye}"></span>Visualizar</a></li>
+                                                <li><a class="dropdown-item" th:href="@{/alterar-medico/{id}(id=${medico.usuarioId})}"><span th:replace="~{fragments/icon-fragments :: icon-pencil}"></span>Alterar</a></li>
+                                                <!-- Classe 'excluir' para JS e cor de texto 'text-danger' -->
+                                                <li><a class="dropdown-item text-danger excluir" th:href="@{/medicos/excluir/{id}(id=${medico.usuarioId})}" th:data-medico-id="${medico.usuarioId}"><span th:replace="~{fragments/icon-fragments :: icon-trash}"></span>Excluir</a></li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                    <td th:text="${medico.usuarioId}"></td>
+                                    <td th:text="${medico.usuarioNome}"></td>
+                                    <td>
+                                        <!-- Badge de Papel com classes dinâmicas -->
+                                        <span th:text="${medico.usuarioPapel}"
+                                              th:class="'badge rounded-pill role-badge role-badge-' + ${medico.usuarioPapel}">
+                                            Médico
+                                        </span>
+                                    </td>
+                                    <td th:text="${medico.usuarioEmail}"></td>
+                                    <td th:text="${medico.ultimoAcesso} ?: 'N/A'"></td>
+                                    <td th:text="${medico.dataCriacao}"></td>
+                                </tr>
+                                <!-- Fim do Loop -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </main>
+    </div>
+
+</div>
+
+<!-- Scripts do Bootstrap 5 (atualizei data-toggle para data-bs-toggle nos botões) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script th:src="@{/js/excluirMedico.js}"></script>
+<script th:src="@{/js/main.js}"></script>
+
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Paciente - SGP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <!-- Manter seu CSS de estilos para componentes internos (cards, badges) -->
+
+    <!-- Estilo Inline para garantir 100% da altura da viewport e rolagem correta -->
+    <style>
+        /* Define que o corpo deve ocupar a altura total da tela */
+        body {
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Evita a rolagem dupla na janela principal */
+        }
+        /* O container principal usa Flexbox para Header/Sidebar/Content */
+        .app-layout {
+            height: 100vh;
+            display: flex;
+            flex-direction: column; /* Organiza Header no topo e o resto abaixo */
+        }
+        /* A área de Sidebar e Conteúdo (Main) */
+        .content-wrapper {
+            display: flex;
+            flex: 1; /* Ocupa todo o espaço vertical restante */
+            overflow: hidden; /* Garante que apenas o main-content role */
+        }
+        /* Força a rolagem vertical apenas no conteúdo principal */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto; /* PERMITE A ROLAGEM APENAS AQUI */
+            padding: 30px;
+            background-color: #f8f9fa; /* Cor de fundo suave */
+        }
+        /* Estilos da Sidebar para alinhamento com o layout */
+        .sidebar {
+            width: 250px; /* Largura fixa da sidebar */
+            flex-shrink: 0;
+            overflow-y: auto;
+            border-right: 1px solid rgba(0,0,0,.1);
+        }
+        /* Estilos básicos para o menu (melhoria estética) */
+        .sidebar .nav-link {
+            border-radius: .5rem;
+        }
+        /* Layout Header */
+        /* ---------------------------------------------------- */
+        /* CONTEÚDO PRINCIPAL (MAIN-CONTENT) */
+        /* ---------------------------------------------------- */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto; /* PERMITE A ROLAGEM APENAS AQUI */
+            padding: 30px;
+            background-color: #f8f9fa;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            color: #343a40;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .btn-principal {
+            background-color: #0d6efd; /* Azul primário */
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-principal:hover {
+            background-color: #0b5ed7;
+            color: white;
+        }
+
+        /* Container principal de detalhes */
+        .detalhes-container {
+            max-width: 900px; /* Limita a largura para melhor leitura */
+            margin: 0 auto;
+        }
+
+        /* Card de Detalhes (Simples e empilhado) */
+        .card-detalhes {
+            background-color: white;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            border-radius: 0.75rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border: 1px solid #dee2e6; /* Borda suave */
+        }
+
+        /* Estilo para a seção de perfil */
+        .perfil-header {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .perfil-icon-area {
+            font-size: 2.5rem;
+            color: #0d6efd;
+            margin-right: 20px;
+            padding: 10px;
+            border-radius: 50%;
+            background-color: #f0f4ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .perfil-header h2 {
+            margin-bottom: 0;
+            font-weight: 700;
+            color: #343a40;
+            font-size: 1.8rem;
+        }
+
+        /* Tags de status/função */
+        .role-tag {
+            display: inline-block;
+            padding: 0.35em 0.65em;
+            font-size: 0.85em;
+            font-weight: 700;
+            line-height: 1;
+            color: #fff;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.375rem;
+        }
+
+        /* Títulos dos Cartões de Detalhe */
+        .card-detalhes h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #0d6efd;
+            border-bottom: none; /* Removido a borda para ficar mais limpo */
+            padding-bottom: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Grupo de informações */
+        .info-group p {
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .info-group strong {
+            font-weight: 600;
+            color: #343a40;
+            display: inline-block;
+            width: 150px; /* Alinha os dois pontos */
+        }
+
+        /* Responsividade: centraliza o container em telas grandes */
+        @media (min-width: 992px) {
+            .main-content {
+                padding: 30px 10%; /* Adiciona mais padding lateral */
+            }
+        }
+    </style>
+<body>
+
+<div class="app-layout">
+
+    <!-- 1. HEADER (TOPO) - ESTRUTURA INTACTA -->
+    <header class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" href="#">
+                SGP - Sistema de Gestão de Pacientes
+            </a>
+
+            <!-- Link de Logout à direita -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a th:href="@{/logout}" class="btn btn-outline-light d-flex align-items-center" title="Sair do Sistema">
+                        <span th:replace="~{fragments/icon-fragments :: icon-logout}"></span> <!-- Ícone de Logout -->
+                        <span class="ms-2 d-none d-lg-inline">Sair</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- 2. WRAPPER (SIDEBAR + CONTEÚDO PRINCIPAL) - ESTRUTURA INTACTA -->
+    <div class="content-wrapper">
+
+        <!-- SIDEBAR - ESTRUTURA INTACTA -->
+        <div class="sidebar d-flex flex-column p-3 text-white bg-dark">
+            <a href="#" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none border-bottom pb-3">
+                <span class="fs-5 fw-bold" th:text="${usuarioDto.usuarioPapel}"></span>
+            </a>
+
+            <ul class="nav nav-pills flex-column mb-auto mt-2">
+                <li class="nav-item" th:if="${usuarioDto.usuarioPapel == 'Medico'}">
+                    <a th:href="@{/home}" class="nav-link text-white" aria-current="page">
+                        <span th:replace="~{fragments/icon-fragments :: icon-home}"></span> Início
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/consultas}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Consultas
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/pacientes}" class="nav-link text-white active">
+                        <span th:replace="~{fragments/icon-fragments :: icon-patient}"></span> Pacientes
+                    </a>
+                </li>
+                <!-- Itens Condicionais -->
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/medicos}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-doctor}"></span> Médicos
+                    </a>
+                </li>
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/secretarios}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-secretary}"></span> Secretários
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/usuario}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-settings}"></span> Perfil
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+
+        <main class="main-content">
+            <div class="container-fluid">
+                <!-- ESTILOS CUSTOMIZADOS PARA REPLICAR A IDEIA ORIGINAL -->
+
+                <!-- CABEÇALHO DA PÁGINA -->
+                <div class="page-header">
+                    <h1 class="h2 text-dark">
+                        <span th:replace="~{fragments/icon-fragments :: icon-patient}"></span> Registro do Paciente
+                    </h1>
+                    <a th:href="@{/pacientes}" class="btn-principal">
+                        <span th:replace="~{fragments/icon-fragments :: icon-arrow-left}"></span> Voltar
+                    </a>
+                </div>
+
+                <!-- CONTAINER PRINCIPAL DOS DETALHES -->
+                <div class="detalhes-container">
+
+                    <!-- Card Perfil e Cabeçalho -->
+                    <div class="card-detalhes">
+                        <div class="perfil-header">
+                            <div class="perfil-icon-area">
+                                <span th:replace="~{fragments/icon-fragments :: icon-user-large}"></span>
+                            </div>
+                            <div>
+                                <h2><span th:text="${pacienteDto.pacienteNome}"></span></h2>
+                                <small class="text-secondary" th:text="${'Identificação: ' + pacienteDto.pacienteId}"></small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- 1. Dados Cadastrais e Contato -->
+                    <div class="card-detalhes">
+                        <h3><span th:replace="~{fragments/icon-fragments :: icon-info}"></span> Dados Cadastrais e Contato</h3>
+                        <div class="info-group">
+                            <p><strong>E-mail:</strong> <span th:text="${pacienteDto.pacienteEmail}"></span></p>
+                            <p><strong>Telefone:</strong> <span th:text="${pacienteDto.pacienteTelefone}"></span></p>
+                            <p><strong>CPF:</strong> <span th:text="${pacienteDto.pacienteCPF}"></span></p>
+                            <p><strong>RG:</strong> <span th:text="${pacienteDto.pacienteRG}"></span></p>
+                            <p><strong>Data de Nascimento:</strong> <span th:text="${#temporals.format(pacienteDto.pacienteDataNasc, 'dd/MM/yyyy')}"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- 2. Endereço -->
+                    <div class="card-detalhes">
+                        <h3><span th:replace="~{fragments/icon-fragments :: icon-location}"></span> Endereço</h3>
+                        <div class="info-group">
+                            <p><strong>Rua:</strong> <span th:text="${pacienteDto.pacienteRua}"></span></p>
+                            <p><strong>Número:</strong> <span th:text="${pacienteDto.pacienteNumero}"></span></p>
+                            <p><strong>Bairro:</strong> <span th:text="${pacienteDto.pacienteBairro}"></span></p>
+                            <p><strong>Cidade:</strong> <span th:text="${pacienteDto.pacienteCidade}"></span></p>
+                            <p><strong>CEP:</strong> <span th:text="${pacienteDto.pacienteCEP}"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- 3. Histórico de Registro -->
+                    <div class="card-detalhes">
+                        <h3><span th:replace="~{fragments/icon-fragments :: icon-history}"></span> Metadados do Sistema</h3>
+                        <div class="info-group">
+                            <p><strong>Data de Cadastro:</strong> <span th:text="${#temporals.format(pacienteDto.dataCadastro, 'dd/MM/yyyy HH:mm')}"></span></p>
+                            <!-- Ajustado o Histórico Médico para uma visualização mais clara do metadado -->
+                            <p><strong>Histórico Clínico:</strong> <span th:text="${pacienteDto.historicoMedico != null ? 'Registrado' : 'Pendente'}"></span></p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </main>
+
+    </div>
+
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

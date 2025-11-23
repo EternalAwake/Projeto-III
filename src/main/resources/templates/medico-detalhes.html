@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Médico - SGP</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <style>
+        /* Layout Principal */
+        body {
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .app-layout {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-wrapper {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            overflow-y: auto;
+            border-right: 1px solid rgba(0,0,0,.1);
+        }
+
+        .sidebar .nav-link {
+            border-radius: .5rem;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        /* Conteúdo Principal */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background-color: #f8f9fa;
+        }
+
+        /* Header da Página */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .page-header h1 {
+            color: #2c3e50;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Botões */
+        .btn-principal {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            font-weight: 500;
+        }
+
+        .btn-principal:hover {
+            background-color: #0056b3;
+            color: white;
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+
+        /* Container de Detalhes */
+        .detalhes-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Cards */
+        .card-detalhes {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e9ecef;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card-detalhes:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        }
+
+        .card-detalhes h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            border-bottom: 2px solid #f8f9fa;
+            padding-bottom: 10px;
+        }
+
+        /* Header do Perfil - AGORA EM AZUL */
+        .perfil-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+        }
+
+        .perfil-header h2 {
+            margin: 0;
+            color: white;
+        }
+
+        .perfil-icon-area {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .role-tag {
+            background: rgba(255,255,255,0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        /* Grupos de Informação */
+        .info-group {
+            display: grid;
+            gap: 15px;
+        }
+
+        .info-group p {
+            margin: 0;
+            padding: 12px 0;
+            border-bottom: 1px solid #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-group p:last-child {
+            border-bottom: none;
+        }
+
+        .info-group strong {
+            color: #495057;
+            font-weight: 600;
+            min-width: 150px;
+        }
+
+        .info-group span {
+            color: #6c757d;
+            text-align: right;
+        }
+
+        /* Badges de Status */
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-ativo {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-inativo {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .perfil-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .info-group p {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .info-group strong {
+                min-width: auto;
+            }
+
+            .info-group span {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- Header -->
+    <header class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" href="#">
+                SGP - Sistema de Gestão de Pacientes
+            </a>
+
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a th:href="@{/logout}" class="btn btn-outline-light d-flex align-items-center" title="Sair do Sistema">
+                        <span th:replace="~{fragments/icon-fragments :: icon-logout}"></span>
+                        <span class="ms-2 d-none d-lg-inline">Sair</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <div class="content-wrapper">
+
+        <!-- Sidebar -->
+        <div class="sidebar d-flex flex-column p-3 text-white bg-dark">
+            <a href="#" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none border-bottom pb-3">
+                <span class="fs-5 fw-bold" th:text="${usuarioDto.usuarioPapel}"></span>
+            </a>
+
+            <ul class="nav nav-pills flex-column mb-auto mt-2">
+                <li class="nav-item" th:if="${usuarioDto.usuarioPapel == 'Medico'}">
+                    <a th:href="@{/home}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-home}"></span> Início
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/consultas}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Consultas
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/pacientes}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-patient}"></span> Pacientes
+                    </a>
+                </li>
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/medicos}" class="nav-link text-white active">
+                        <span th:replace="~{fragments/icon-fragments :: icon-doctor}"></span> Médicos
+                    </a>
+                </li>
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/secretarios}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-secretary}"></span> Secretários
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/usuario}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-settings}"></span> Perfil
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+
+        <!-- Área de Conteúdo -->
+        <main class="main-content">
+
+            <!-- Cabeçalho da Página -->
+            <div class="page-header">
+                <h1>
+                    <span th:replace="~{fragments/icon-fragments :: icon-doctor}"></span>
+                    Ficha do Médico
+                </h1>
+                <a th:href="@{/medicos}" class="btn-principal">
+                    <span th:replace="~{fragments/icon-fragments :: icon-arrow-left}"></span>
+                    Voltar para Lista
+                </a>
+            </div>
+
+            <!-- Container de Detalhes -->
+            <div class="detalhes-container">
+
+                <!-- Card de Perfil - AGORA EM AZUL -->
+                <div class="card-detalhes perfil-header">
+                    <div class="perfil-icon-area">
+                        <span th:replace="~{fragments/icon-fragments :: icon-user-large}"></span>
+                    </div>
+                    <div>
+                        <h2 th:text="${medicoDto.usuarioNome}">Nome do Médico</h2>
+                        <span class="role-tag" th:text="${medicoDto.usuarioPapel}">Papel</span>
+                    </div>
+                </div>
+
+                <!-- Informações Pessoais -->
+                <div class="card-detalhes">
+                    <h3>
+                        <span th:replace="~{fragments/icon-fragments :: icon-info}"></span>
+                        Informações Pessoais
+                    </h3>
+                    <div class="info-group">
+                        <p>
+                            <strong>Nome Completo:</strong>
+                            <span th:text="${medicoDto.usuarioNome}">Nome completo</span>
+                        </p>
+                        <p>
+                            <strong>E-mail:</strong>
+                            <span th:text="${medicoDto.usuarioEmail}">email@exemplo.com</span>
+                        </p>
+                        <p>
+                            <strong>Status da Conta:</strong>
+                            <span th:if="${medicoDto.ativo}" class="status-badge status-ativo">Ativo</span>
+                            <span th:unless="${medicoDto.ativo}" class="status-badge status-inativo">Inativo</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Histórico -->
+                <div class="card-detalhes">
+                    <h3>
+                        <span th:replace="~{fragments/icon-fragments :: icon-history}"></span>
+                        Histórico
+                    </h3>
+                    <div class="info-group">
+                        <p>
+                            <strong>ID do Usuário:</strong>
+                            <span th:text="${medicoDto.usuarioId}">ID</span>
+                        </p>
+                        <p>
+                            <strong>Data de Criação:</strong>
+                            <span th:text="${#temporals.format(medicoDto.dataCriacao, 'dd/MM/yyyy HH:mm')}">
+                                Data de criação
+                            </span>
+                        </p>
+                        <p>
+                            <strong>Último Acesso:</strong>
+                            <span th:if="${medicoDto.ultimoAcesso}"
+                                  th:text="${#temporals.format(medicoDto.ultimoAcesso, 'dd/MM/yyyy HH:mm')}">
+                                Data último acesso
+                            </span>
+                            <span th:unless="${medicoDto.ultimoAcesso}" class="text-muted">N/A</span>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
+
+<!-- Scripts Customizados -->
+<script th:src="@{/js/main.js}"></script>
+
+</body>
+</html>

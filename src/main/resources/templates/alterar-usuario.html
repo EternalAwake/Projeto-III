@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alterar Perfil - SGP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <style>
+        /* Define que o corpo deve ocupar a altura total da tela */
+        body {
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        /* O container principal usa Flexbox para Header/Sidebar/Content */
+        .app-layout {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        /* A área de Sidebar e Conteúdo (Main) */
+        .content-wrapper {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        /* Força a rolagem vertical apenas no conteúdo principal */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background-color: #f8f9fa;
+        }
+        /* Estilos da Sidebar para alinhamento com o layout */
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            overflow-y: auto;
+            border-right: 1px solid rgba(0,0,0,.1);
+        }
+        /* Estilos básicos para o menu (melhoria estética) */
+        .sidebar .nav-link {
+            border-radius: .5rem;
+        }
+
+        /* Estilos específicos para a página de edição */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .page-header h1 {
+            color: #2c3e50;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-principal {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            font-weight: 500;
+        }
+
+        .btn-principal:hover {
+            background-color: #0056b3;
+            color: white;
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+
+        .detalhes-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card-detalhes {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e9ecef;
+        }
+
+        .card-detalhes h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            border-bottom: 2px solid #f8f9fa;
+            padding-bottom: 10px;
+        }
+
+        .perfil-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+        }
+
+        .perfil-header h2 {
+            margin: 0;
+            color: white;
+        }
+
+        .perfil-icon-area {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .role-tag {
+            background: rgba(255,255,255,0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .info-group {
+            display: grid;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .form-control:disabled {
+            background-color: #f8f9fa;
+            color: #6c757d;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-ativo {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-inativo {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .perfil-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #f8f9fa;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            font-weight: 500;
+        }
+
+        .btn-secondary:hover {
+            background-color: #545b62;
+            color: white;
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+
+        .text-muted {
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- Header -->
+    <header class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" th:href="@{/home}">
+                SGP - Sistema de Gestão de Pacientes
+            </a>
+
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a th:href="@{/logout}" class="btn btn-outline-light d-flex align-items-center" title="Sair do Sistema">
+                        <span th:replace="~{fragments/icon-fragments :: icon-logout}"></span>
+                        <span class="ms-2 d-none d-lg-inline">Sair</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <div class="content-wrapper">
+
+        <!-- Sidebar -->
+        <div class="sidebar d-flex flex-column p-3 text-white bg-dark">
+            <a href="#" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none border-bottom pb-3">
+                <span class="fs-5 fw-bold" th:text="${usuarioDto.usuarioPapel}">Admin</span>
+            </a>
+
+            <ul class="nav nav-pills flex-column mb-auto mt-2">
+                <li class="nav-item" th:if="${usuarioDto.usuarioPapel == 'Medico'}">
+                    <a th:href="@{/home}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-home}"></span> Início
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/consultas}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Consultas
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/pacientes}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-patient}"></span> Pacientes
+                    </a>
+                </li>
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/medicos}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-doctor}"></span> Médicos
+                    </a>
+                </li>
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/secretarios}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-secretary}"></span> Secretários
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/usuario}" class="nav-link text-white active">
+                        <span th:replace="~{fragments/icon-fragments :: icon-settings}"></span> Perfil
+                    </a>
+                </li>
+            </ul>
+
+
+        </div>
+
+        <!-- Área de Conteúdo -->
+        <main class="main-content">
+
+            <!-- Cabeçalho da Página -->
+            <div class="page-header">
+                <h1>
+                    <span th:replace="~{fragments/icon-fragments :: icon-settings}"></span>
+                    Alterar Perfil
+                </h1>
+                <a th:href="@{/usuario}" class="btn-principal">
+                    <span th:replace="~{fragments/icon-fragments :: icon-arrow-left}"></span>
+                    Voltar para Perfil
+                </a>
+            </div>
+
+            <!-- Container de Detalhes -->
+            <div class="detalhes-container">
+
+                <!-- Alertas -->
+                <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+                <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
+
+                <!-- Card de Perfil -->
+                <div class="card-detalhes perfil-header">
+                    <div class="perfil-icon-area">
+                        <span th:replace="~{fragments/icon-fragments :: icon-user-large}"></span>
+                    </div>
+                    <div>
+                        <h2 th:text="${usuarioDto.usuarioNome}">Nome do Usuário</h2>
+                        <span class="role-tag" th:text="${usuarioDto.usuarioPapel}">Papel</span>
+                    </div>
+                </div>
+
+                <!-- Formulário de Edição -->
+                <div class="card-detalhes">
+                    <h3>
+                        <span th:replace="~{fragments/icon-fragments :: icon-pencil}"></span>
+                        Informações Editáveis
+                    </h3>
+                    <form th:action="@{/alterar-usuario}" th:object="${usuarioDto}" method="post">
+                        <input type="hidden" th:field="*{usuarioId}" />
+                        <input type="hidden" th:field="*{usuarioPapel}" />
+                        <input type="hidden" th:field="*{ativo}" />
+
+                        <div class="form-group">
+                            <label for="usuarioNome">Nome de Usuário</label>
+                            <input type="text"
+                                   id="usuarioNome"
+                                   th:field="*{usuarioNome}"
+                                   class="form-control"
+                                   placeholder="Digite seu nome de usuário"
+                                   required>
+                            <div th:if="${#fields.hasErrors('usuarioNome')}"
+                                 th:errors="*{usuarioNome}"
+                                 class="text-danger mt-1">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="usuarioEmail">E-mail Profissional</label>
+                            <input type="email"
+                                   id="usuarioEmail"
+                                   th:field="*{usuarioEmail}"
+                                   class="form-control"
+                                   placeholder="seu@email.com"
+                                   required>
+                            <div th:if="${#fields.hasErrors('usuarioEmail')}"
+                                 th:errors="*{usuarioEmail}"
+                                 class="text-danger mt-1">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="usuarioSenha">Senha do usuário</label>
+                            <input type="password"
+                                   id="usuarioSenha"
+                                   th:field="*{usuarioSenha}"
+                                   class="form-control"
+                                   placeholder="Senha..."
+                                   required>
+                            <div th:if="${#fields.hasErrors('usuarioSenha')}"
+                                 th:errors="*{usuarioSenha}"
+                                 class="text-danger mt-1">
+                            </div>
+                        </div>
+
+                        <div class="perfil-actions">
+                            <button type="submit" class="btn-principal">
+                                <span></span>
+                                Salvar Alterações
+                            </button>
+                            <a th:href="@{/usuario}" class="btn-secondary">
+                                <span></span>
+                                Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Informações do Sistema -->
+                <div class="card-detalhes">
+                    <h3>
+                        <span th:replace="~{fragments/icon-fragments :: icon-info}"></span>
+                        Informações do Sistema
+                    </h3>
+                    <div class="info-group">
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <strong>ID do Usuário:</strong>
+                            <span th:text="${usuarioDto.usuarioId}" class="text-muted">1</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <strong>Status da Conta:</strong>
+                            <span th:if="${usuarioDto.ativo}" class="status-badge status-ativo">ATIVO</span>
+                            <span th:unless="${usuarioDto.ativo}" class="status-badge status-inativo">INATIVO</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <strong>Membro Desde:</strong>
+                            <span th:text="${#temporals.format(usuarioDto.dataCriacao, 'dd/MM/yyyy HH:mm')}"
+                                  class="text-muted">
+                                17/11/2025 00:28
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center py-2">
+                            <strong>Último Acesso:</strong>
+                            <span th:if="${usuarioDto.ultimoAcesso}"
+                                  th:text="${#temporals.format(usuarioDto.ultimoAcesso, 'dd/MM/yyyy HH:mm')}"
+                                  class="text-muted">
+                                20/11/2025 03:21
+                            </span>
+                            <span th:unless="${usuarioDto.ultimoAcesso}" class="text-muted">
+                                Nunca acessou
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
+
+</body>
+</html>

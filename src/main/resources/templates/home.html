@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Início - SGP</title>
+    <!-- Incluindo apenas o CSS do Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <!-- Manter seu CSS de estilos para componentes internos (cards, badges) -->
+
+    <!-- Estilo Inline para garantir 100% da altura da viewport e rolagem correta -->
+    <style>
+        /* Define que o corpo deve ocupar a altura total da tela */
+        body {
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Evita a rolagem dupla na janela principal */
+        }
+        /* O container principal usa Flexbox para Header/Sidebar/Content */
+        .app-layout {
+            height: 100vh;
+            display: flex;
+            flex-direction: column; /* Organiza Header no topo e o resto abaixo */
+        }
+        /* A área de Sidebar e Conteúdo (Main) */
+        .content-wrapper {
+            display: flex;
+            flex: 1; /* Ocupa todo o espaço vertical restante */
+            overflow: hidden; /* Garante que apenas o main-content role */
+        }
+        /* Força a rolagem vertical apenas no conteúdo principal */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto; /* PERMITE A ROLAGEM APENAS AQUI */
+            padding: 30px;
+            background-color: #f8f9fa; /* Cor de fundo suave */
+        }
+        /* Estilos da Sidebar para alinhamento com o layout */
+        .sidebar {
+            width: 250px; /* Largura fixa da sidebar */
+            flex-shrink: 0;
+            overflow-y: auto;
+            border-right: 1px solid rgba(0,0,0,.1);
+        }
+        /* Estilos básicos para o menu (melhoria estética) */
+        .sidebar .nav-link {
+            border-radius: .5rem;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- 1. HEADER (TOPO) -->
+    <header class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" href="#">
+                SGP - Sistema de Gestão de Pacientes
+            </a>
+
+            <!-- Link de Logout à direita -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a th:href="@{/logout}" class="btn btn-outline-light d-flex align-items-center" title="Sair do Sistema">
+                        <span th:replace="~{fragments/icon-fragments :: icon-logout}"></span> <!-- Ícone de Logout -->
+                        <span class="ms-2 d-none d-lg-inline">Sair</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- 2. WRAPPER (SIDEBAR + CONTEÚDO PRINCIPAL) -->
+    <div class="content-wrapper">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar d-flex flex-column p-3 text-white bg-dark">
+            <a href="#" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none border-bottom pb-3">
+                <span class="fs-5 fw-bold" th:text="${usuarioDto.usuarioPapel}"></span>
+            </a>
+
+            <ul class="nav nav-pills flex-column mb-auto mt-2">
+                <li class="nav-item">
+                    <a th:href="@{/home}" class="nav-link text-white active" aria-current="page">
+                        <span th:replace="~{fragments/icon-fragments :: icon-home}"></span> Início
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/consultas}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Consultas
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/pacientes}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-patient}"></span> Pacientes
+                    </a>
+                </li>
+                <!-- Itens Condicionais -->
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/medicos}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-doctor}"></span> Médicos
+                    </a>
+                </li>
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/secretarios}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-secretary}"></span> Secretários
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/usuario}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-settings}"></span> Perfil
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+
+        <!-- 3. CONTEÚDO PRINCIPAL (ROLÁVEL) -->
+        <main class="main-content">
+            <div class="container-fluid">
+
+                <!-- TÍTULO DA PÁGINA -->
+                <div class="mb-4 border-bottom pb-2">
+                    <h1 class="h2 text-dark">
+                        <span th:replace="~{fragments/icon-fragments :: icon-home}"></span> Tela Inicial
+                    </h1>
+                </div>
+
+                <!-- BANNER DE BOAS-VINDAS -->
+                <div class="alert alert-primary shadow-sm mb-4" role="alert">
+                    <h2 class="h4">Bem-vindo(a), Dr(a). <span th:text="${usuarioDto.usuarioNome}"></span>!</h2>
+                    <p class="mb-0">Seu resumo de atividades para hoje, <span th:text="${#dates.format(#dates.createNow(), 'EEEE, dd MMMM yyyy')}"></span>.</p>
+                </div>
+
+                <!-- ESTATÍSTICAS RÁPIDAS -->
+                <section class="mb-5">
+                    <h2 class="h4 mb-3">Estatísticas de Hoje</h2>
+
+                    <div class="row row-cols-1 row-cols-md-3 g-4">
+
+                        <!-- Card 1: Total Consultas -->
+                        <div class="col">
+                            <div class="card shadow-sm border-primary h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary"><span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Consultas de Hoje</h5>
+                                    <p class="display-4 fw-bold mb-0 text-primary" th:text="${dashboardDto.totalConsultasHoje}"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Aguardando / Em Atendimento -->
+                        <div class="col">
+                            <div class="card shadow-sm border-warning h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title text-warning"><span th:replace="~{fragments/icon-fragments :: icon-time}"></span> Aguardando / Em Atendimento</h5>
+                                    <p class="display-4 fw-bold mb-0 text-warning" th:text="${dashboardDto.consultasPendentes}"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Concluídas -->
+                        <div class="col">
+                            <div class="card shadow-sm border-success h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title text-success"><span th:replace="~{fragments/icon-fragments :: icon-check}"></span> Consultas Concluídas</h5>
+                                    <p class="display-4 fw-bold mb-0 text-success" th:text="${dashboardDto.consultasConcluidas}"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PRÓXIMAS CONSULTAS (AGENDA) -->
+                <section class="mb-5">
+                    <h2 class="h4 mb-3"><span th:replace="~{fragments/icon-fragments :: icon-list}"></span> Próximas Consultas</h2>
+
+                    <div class="card shadow-sm">
+                        <div class="card-body p-0">
+                            <!-- Alerta de ausência de consultas -->
+                            <div th:if="${#lists.isEmpty(consultasDoDia)}" class="alert alert-info m-3 text-center" role="alert">
+                                Você não possui consultas agendadas para o momento.
+                            </div>
+
+                            <!-- Tabela de Consultas -->
+                            <div th:unless="${#lists.isEmpty(consultasDoDia)}" class="table-responsive">
+                                <table class="table table-striped table-hover mb-0">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th>Hora</th>
+                                        <th>Paciente</th>
+                                        <th>Status</th>
+                                        <th>Ação Rápida</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="consulta : ${consultasDoDia}">
+                                        <td th:text="${#temporals.format(consulta.consultaHora, 'HH:mm')}"></td>
+                                        <td th:text="${consulta.pacienteId.pacienteNome}"></td>
+                                        <td>
+                                                <span th:text="${consulta.status}"
+                                                      th:class="'badge rounded-pill ' + (${consulta.status} == 'CONCLUIDA' ? 'bg-success' : (${consulta.status} == 'EM_ATENDIMENTO' ? 'bg-warning text-dark' : (${consulta.status} == 'AGUARDANDO' ? 'bg-info' : (${consulta.status} == 'AGENDADA' ? 'bg-secondary' : (${consulta.status} == 'CANCELADA' ? 'bg-danger' : 'bg-secondary')))))">
+                                                </span>
+                                        </td>
+                                        <td>
+                                            <a th:href="@{/registro-consulta/{id}(id=${consulta.consultaId})}" class="btn btn-sm btn-success">
+                                                <span th:replace="~{fragments/icon-fragments :: icon-clipboard}"></span> Registrar
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AÇÕES RÁPIDAS -->
+                <section>
+                    <h2 class="h4 mb-3">Ações Rápidas</h2>
+                    <div class="d-grid gap-2 d-md-block">
+                        <a th:href="@{/consultas}" class="btn btn-lg btn-primary shadow-sm">
+                            <span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Ver Agenda Completa
+                        </a>
+                        <a th:href="@{/pacientes}" class="btn btn-lg btn-info text-white shadow-sm">
+                            <span th:replace="~{fragments/icon-fragments :: icon-patient}"></span> Buscar Paciente
+                        </a>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+        <!-- FIM DO CONTEÚDO PRINCIPAL -->
+
+    </div>
+    <!-- FIM DO WRAPPER -->
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+</body>
+</html>

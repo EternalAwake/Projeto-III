@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alterar Consulta - SGP</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <style>
+        /* ================================================= */
+        /* LAYOUT BASE (Header e Sidebar) */
+        /* ================================================= */
+        body {
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Evita a rolagem dupla na janela principal */
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .app-layout {
+            height: 100vh;
+            display: flex;
+            flex-direction: column; /* Organiza Header no topo e o resto abaixo */
+        }
+
+        .content-wrapper {
+            display: flex;
+            flex: 1; /* Ocupa todo o espaço vertical restante */
+            overflow: hidden; /* Garante que apenas o main-content role */
+        }
+
+        .sidebar {
+            width: 250px; /* Largura fixa da sidebar */
+            flex-shrink: 0;
+            overflow-y: auto;
+            border-right: 1px solid rgba(0,0,0,.1);
+        }
+
+        /* Estilos básicos para o menu (melhoria estética) */
+        .sidebar .nav-link {
+            border-radius: .5rem;
+            transition: background-color 0.2s;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto; /* PERMITE A ROLAGEM APENAS AQUI */
+            padding: 30px;
+            background-color: #f8f9fa; /* Cor de fundo suave */
+        }
+
+        .page-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        /* ---------------------------------------------------- */
+        /* CARD DO FORMULÁRIO */
+        /* ---------------------------------------------------- */
+        .form-card {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            max-width: 900px; /* Limita a largura do formulário */
+            margin: 0 auto; /* Centraliza o card */
+        }
+
+        .form-card h1 {
+            color: #343a40;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            /* border-bottom: 2px solid #e9ecef; - Removido pois já está na classe .page-header */
+            padding-bottom: 10px;
+            font-weight: 600;
+        }
+
+        /* ---------------------------------------------------- */
+        /* FORMULÁRIO GERAL (GRID) */
+        /* ---------------------------------------------------- */
+        .cadastro-form {
+            display: grid;
+            grid-template-columns: 1fr; /* Padrão de uma coluna */
+            gap: 20px;
+        }
+
+        /* Ajuste para 2 colunas */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Garante que o form-group e full-width ocupem 100% da linha */
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .action-buttons-form.full-width {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end; /* Alinha botões à direita */
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* ---------------------------------------------------- */
+        /* ELEMENTOS DO FORMULÁRIO (INPUTS/SELECTS/TEXTAREA) */
+        /* ---------------------------------------------------- */
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .cadastro-form input[type="date"],
+        .cadastro-form input[type="time"],
+        .cadastro-form select,
+        .cadastro-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .cadastro-form input:focus,
+        .cadastro-form select:focus,
+        .cadastro-form textarea:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+            outline: none;
+        }
+
+        .cadastro-form textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* ---------------------------------------------------- */
+        /* BOTÕES DE AÇÃO */
+        /* ---------------------------------------------------- */
+        .action-buttons-form a,
+        .action-buttons-form button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-sucesso {
+            background-color: #198754; /* Verde (Agendar) */
+            color: white;
+        }
+
+        .btn-sucesso:hover {
+            background-color: #157347;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(25, 135, 84, 0.2);
+        }
+
+        .btn-secundario {
+            background-color: #6c757d; /* Cinza (Cancelar) */
+            color: white;
+        }
+
+        .btn-secundario:hover {
+            background-color: #5c636a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(108, 117, 125, 0.2);
+        }
+
+        /* ---------------------------------------------------- */
+        /* MENSAGENS E ERROS */
+        /* ---------------------------------------------------- */
+        .error-message {
+            color: #dc3545; /* Vermelho Bootstrap */
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .alert.error {
+            background-color: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        /* ---------------------------------------------------- */
+        /* RESPONSIVIDADE */
+        /* ---------------------------------------------------- */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 200px;
+            }
+            .main-content {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none !important;
+            }
+            .form-row {
+                grid-template-columns: 1fr; /* Coluna única para mobile */
+            }
+            .action-buttons-form.full-width {
+                flex-direction: column; /* Botões empilhados */
+                align-items: stretch;
+            }
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="app-layout">
+
+    <header class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" href="#">
+                SGP - Sistema de Gestão de Pacientes
+            </a>
+
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a th:href="@{/logout}" class="btn btn-outline-light d-flex align-items-center" title="Sair do Sistema">
+                        <span th:replace="~{fragments/icon-fragments :: icon-logout}"></span>
+                        <span class="ms-2 d-none d-lg-inline">Sair</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <div class="content-wrapper">
+
+        <div class="sidebar d-flex flex-column p-3 text-white bg-dark">
+            <a href="#" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none border-bottom pb-3">
+                <span class="fs-5 fw-bold" th:text="${usuarioDto.usuarioPapel}"></span>
+            </a>
+
+            <ul class="nav nav-pills flex-column mb-auto mt-2">
+                <li class="nav-item" th:if="${usuarioDto.usuarioPapel == 'Medico'}">
+                    <a th:href="@{/home}" class="nav-link text-white" aria-current="page">
+                        <span th:replace="~{fragments/icon-fragments :: icon-home}"></span> Início
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/consultas}" class="nav-link active">
+                        <span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Consultas
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/pacientes}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-patient}"></span> Pacientes
+                    </a>
+                </li>
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/medicos}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-doctor}"></span> Médicos
+                    </a>
+                </li>
+                <li th:if="${usuarioDto.usuarioPapel == 'Admin'}">
+                    <a th:href="@{/secretarios}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-secretary}"></span> Secretários
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/usuario}" class="nav-link text-white">
+                        <span th:replace="~{fragments/icon-fragments :: icon-settings}"></span> Perfil
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+
+        <main class="main-content">
+
+            <div class="form-card">
+
+                <h1 class="page-header"><span th:replace="~{fragments/icon-fragments :: icon-calendar}"></span> Alterar Consulta</h1>
+
+                <form th:action="@{/cadastro-consulta}" th:object="${consultaDto}" method="post" class="cadastro-form">
+
+                    <input type="hidden" th:field="*{consultaId}" />
+
+                    <div class="form-group full-width">
+                        <label for="paciente">Paciente</label>
+                        <select id="paciente" th:field="*{pacienteId}" required class="form-select">
+                            <option value="">-- Selecione o Paciente --</option>
+                            <option th:each="paciente : ${pacientes}"
+                                    th:value="${paciente.pacienteId}"
+                                    th:text="${paciente.pacienteNome}">Nome do Paciente
+                            </option>
+                        </select>
+                        <span th:if="${#fields.hasErrors('pacienteId')}" th:errors="*{pacienteId}" class="error-message">Erro no Paciente</span>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="medico">Médico</label>
+                        <select id="medico" th:field="*{usuarioId}" required class="form-select">
+                            <option value="">-- Selecione o Médico --</option>
+                            <option th:each="medico : ${medicos}"
+                                    th:value="${medico.usuarioId}"
+                                    th:text="${medico.usuarioNome}">Nome do Médico
+                            </option>
+                        </select>
+                        <span th:if="${#fields.hasErrors('usuarioId')}" th:errors="*{usuarioId}" class="error-message">Erro no Médico</span>
+                    </div>
+
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="consultaData">Data da Consulta</label>
+                            <input type="date" id="consultaData" th:field="*{consultaData}" required class="form-control" />
+                            <span th:if="${#fields.hasErrors('consultaData')}" th:errors="*{consultaData}" class="error-message">Erro na Data</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="consultaHora">Hora da Consulta</label>
+                            <input type="time" id="consultaHora" th:field="*{consultaHora}" required class="form-control" />
+                            <span th:if="${#fields.hasErrors('consultaHora')}" th:errors="*{consultaHora}" class="error-message">Erro na Hora</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="consultaObservacoes">Observações</label>
+                        <textarea id="consultaObservacoes" th:field="*{consultaObservacoes}" placeholder="Adicione observações importantes sobre o agendamento ou o paciente." class="form-control"></textarea>
+                        <span th:if="${#fields.hasErrors('consultaObservacoes')}" th:errors="*{consultaObservacoes}" class="error-message">Erro nas Observações</span>
+                    </div>
+
+                    <div class="action-buttons-form full-width">
+                        <a th:href="@{/consultas}" class="btn-secundario">
+                            <span></span> Cancelar
+                        </a>
+
+                        <button type="submit" class="btn-sucesso">
+                            <span></span> Alterar Consulta
+                        </button>
+                    </div>
+
+                </form>
+
+                <div th:if="${erro}" class="alert error" th:text="${erro}"></div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+</body>
+</html>
